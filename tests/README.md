@@ -38,7 +38,7 @@ uv run pytest tests/test_converter.py
 If your docling-serve is running on a different URL:
 
 ```bash
-PAPERLESS_DOCLING_SERVE_URL=http://localhost:5000 uv run pytest
+PAPERLESS_DOCLING_SERVE_URL=http://localhost:5001 uv run pytest
 ```
 
 ### Run Only Integration Tests
@@ -71,10 +71,10 @@ uv run pytest tests/test_converter.py::TestDoclingConverter::test_convert_sync
 
 The tests respect the following environment variables:
 
-- `PAPERLESS_DOCLING_SERVE_URL`: URL of the docling-serve instance (default: `http://docling-serve:5000`)
+- `PAPERLESS_DOCLING_SERVE_URL`: URL of the docling-serve instance (default: `http://docling-serve:5001`)
 - `PAPERLESS_DOCLING_SERVE_TIMEOUT`: Timeout for API calls in seconds (default: `300.0`)
 - `PAPERLESS_DOCLING_SERVE_MAX_RETRIES`: Maximum number of retries (default: `3`)
-- `PAPERLESS_DOCLING_PDF_CONVERSION_MODE`: Conversion mode (`easyocr`, `tesseract`, or `granite_docling`)
+- `PAPERLESS_DOCLING_PDF_CONVERSION_MODE`: Conversion mode (`easyocr`, `tesseract`, `granite_docling` or `granite_docling_v2`)
 
 ## Example Test Session
 
@@ -89,10 +89,10 @@ sleep 10
 uv sync --extra dev
 
 # Run tests
-PAPERLESS_DOCLING_SERVE_URL=http://localhost:5000 uv run pytest
+PAPERLESS_DOCLING_SERVE_URL=http://localhost:5001 uv run pytest
 
 # Or run with more details
-PAPERLESS_DOCLING_SERVE_URL=http://localhost:5000 uv run pytest -s
+PAPERLESS_DOCLING_SERVE_URL=http://localhost:5001 uv run pytest -s
 ```
 
 ## Test Coverage
@@ -113,7 +113,7 @@ The test suite covers:
 
 If you get connection errors:
 - Ensure docling-serve is running and accessible
-- Check the URL with `curl http://localhost:5000/health`
+- Check the URL with `curl http://localhost:5001/health`
 - Verify firewall/network settings
 
 ### Timeout Errors

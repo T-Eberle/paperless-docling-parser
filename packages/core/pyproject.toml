@@ -30,7 +30,7 @@ classifiers = [
 dependencies = [
     "pymupdf>=1.23.0",
     "Pillow>=10.0.0",
-    "docling>=2.103.0",
+    "docling>=2.156.0",
 ]
 
 [project.urls]

@@ -15,6 +15,7 @@ class DoclingRemoteParser(DoclingParser):
         """
         return {
             "application/pdf": ".pdf",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
         }
 
     @classmethod
