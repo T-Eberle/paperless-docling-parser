@@ -12,6 +12,7 @@ class PdfConversionMode(Enum):
     EASYOCR = "easyocr"
     TESSERACT = "tesseract"
     GRANITE_DOCLING = "granite_docling"
+    GRANITE_DOCLING_V2 = "granite_docling_v2"
 
 
 def get_pdf_conversion_mode() -> PdfConversionMode:
@@ -46,6 +47,8 @@ class BaseDoclingConverter(ABC):
             doc = self.convert_tesseract(document_path)
         elif self.pdf_conversion_mode == PdfConversionMode.GRANITE_DOCLING:
             doc = self.convert_granite_docling(document_path)
+        elif self.pdf_conversion_mode == PdfConversionMode.GRANITE_DOCLING_V2:
+            doc = self.convert_granite_docling_v2(document_path)
         return doc
 
     def ocr_language(self) -> list[str]:
@@ -78,6 +81,10 @@ class BaseDoclingConverter(ABC):
 
     @abstractmethod
     def convert_granite_docling(self, document_path: Path) -> DoclingDocument:
+        pass
+
+    @abstractmethod
+    def convert_granite_docling_v2(self, document_path: Path) -> DoclingDocument:
         pass
     
 

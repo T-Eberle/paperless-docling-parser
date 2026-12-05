@@ -73,21 +73,17 @@ uv sync --extra dev
 ### Async-to-Sync Wrapper Pattern
 - `DoclingRemoteConverter.convert_async()` is the core async method containing the full 3-step workflow
 - `_convert()` wraps it with `asyncio.run()` for synchronous usage
-- Base class `convert()` method routes to mode-specific methods (easyocr/tesseract/granite_docling)
+- Base class `convert()` method routes to mode-specific methods (easyocr/tesseract/granite_docling/granite_docling_v2)
 
 ### Docling-Serve API Workflow
-The entire workflow is contained in a single `convert_async()` method:
-1. POST to `/v1/convert/file/async` returns `task_id`
-2. Poll `/v1/status/poll/{task_id}` until status is "success" or "failure"
-3. GET `/v1/result/{task_id}` to fetch final result
-4. Extract and validate using `_extract_docling_document()` helper method
+`DoclingRemoteConverter._convert()` uses docling's `DoclingServiceClient` (status watcher: polling), which submits an async job, polls it and returns a `ConversionResult`; `PAPERLESS_DOCLING_SERVE_TIMEOUT` is the job timeout. Errors are re-raised as `ParseError`.
 
 ### Environment Variable Configuration
 - All config uses `PAPERLESS_DOCLING_*` prefix (not just `DOCLING_*`)
-- `PAPERLESS_DOCLING_PDF_CONVERSION_MODE` must be lowercase enum value: "easyocr", "tesseract", or "granite_docling"
-- `PAPERLESS_DOCLING_POLL_MAX_ATTEMPTS` controls maximum polling attempts (default: 60)
-- `PAPERLESS_DOCLING_POLL_INTERVAL` controls polling interval in seconds (default: 5.0)
-- Defaults are in `packages/docling_serve/src/docling_serve/serve.py` (not in pyproject.toml)
+- `PAPERLESS_DOCLING_PDF_CONVERSION_MODE` must be lowercase enum value: "easyocr", "tesseract", "granite_docling" or "granite_docling_v2"
+- `PAPERLESS_DOCLING_VLM_PRESET` picks the docling-serve VLM preset for `granite_docling_v2` (default: `granite_docling_v2_500m`)
+- `PAPERLESS_DOCLING_SERVE_URL` defaults to `http://docling-serve:5001` (docling-serve's default port)
+- Defaults are in `packages/docling_serve/src/pgx_docling_serve/serve.py` (not in pyproject.toml)
 
 ### Temp Directory Handling
 - Parser creates temp dir under Django's `SCRATCH_DIR` if available (via `_make_tempdir()`)

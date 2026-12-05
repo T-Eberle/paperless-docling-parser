@@ -31,7 +31,7 @@ pip install pgx-docling-parser-serve
 **Configure environment variables:**
 
 ```bash
-export PAPERLESS_DOCLING_SERVE_URL="http://localhost:5000"
+export PAPERLESS_DOCLING_SERVE_URL="http://localhost:5001"
 export PAPERLESS_DOCLING_SERVE_TIMEOUT="300.0"
 export PAPERLESS_DOCLING_SERVE_MAX_RETRIES="3"
 export PAPERLESS_DOCLING_PDF_CONVERSION_MODE="easyocr"
@@ -86,22 +86,34 @@ The `docling_serve` version requires a separate Docling-Serve instance for docum
 ### Run Docling-Serve with Docker
 
 ```bash
-docker run -d -p 5000:5000 ds4sd/docling-serve:latest
+docker run -d -p 5001:5001 ghcr.io/docling-project/docling-serve:v1.41.0
 ```
+
+docling-serve listens on port `5001`. A plain instance with default settings works with every conversion mode; no API key or extra server options are needed.
 
 ### Run Docling-Serve with GPU support
 
 ```bash
-docker run -d -p 5000:5000 \
+docker run -d -p 5001:5001 \
   --gpus all \
-  ds4sd/docling-serve:latest
+  ghcr.io/docling-project/docling-serve:v1.41.0
 ```
 
 ### Verify Docling-Serve is running
 
 ```bash
-curl http://localhost:5000/health
+curl http://localhost:5001/health
 ```
+
+### Granite Docling v2 with pre-downloaded models
+
+If docling-serve runs with `DOCLING_SERVE_ARTIFACTS_PATH`, it loads model weights only from that directory. Download the Granite Docling v2 weights into it once:
+
+```bash
+docker exec docling-api docling-tools models download granite_docling_v2_500m -o /models
+```
+
+Use `granite_docling_v2_2b` for the larger model.
 
 ## Configuration
 
@@ -109,16 +121,20 @@ curl http://localhost:5000/health
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `PAPERLESS_DOCLING_SERVE_URL` | URL of the docling-serve API | `http://localhost:5000` |
-| `PAPERLESS_DOCLING_SERVE_TIMEOUT` | Timeout for API calls (seconds) | `300.0` |
-| `PAPERLESS_DOCLING_SERVE_MAX_RETRIES` | Maximum retry attempts | `3` |
-| `PAPERLESS_DOCLING_PDF_CONVERSION_MODE` | OCR backend to use | `easyocr` |
+| `PAPERLESS_DOCLING_SERVE_URL` | URL of the docling-serve API | `http://docling-serve:5001` |
+| `PAPERLESS_DOCLING_SERVE_TIMEOUT` | Maximum time for one conversion job (seconds) | `300.0` |
+| `PAPERLESS_DOCLING_PDF_CONVERSION_MODE` | Conversion mode for PDFs and images | `easyocr` |
+| `PAPERLESS_DOCLING_OCR_LANGUAGE` | Comma-separated OCR languages (easyocr: `en,de`, tesseract: `eng,deu`) | `en` |
+| `PAPERLESS_DOCLING_VLM_PRESET` | VLM preset for `granite_docling_v2` (`granite_docling_v2_500m` or `granite_docling_v2_2b`) | `granite_docling_v2_500m` |
 
 ### PDF Conversion Modes
 
 - **easyocr** (default): Good balance of speed and accuracy, supports multiple languages
 - **tesseract**: Fast and reliable for standard documents, but lacks on accuracy
-- **granite_docling**: Best accuracy for complex layouts using Vision Language Models (requires far more resources)
+- **granite_docling**: Granite Docling (v1) Vision Language Model (requires far more resources)
+- **granite_docling_v2**: Granite Docling v2 Vision Language Model, the most accurate option for complex layouts (requires a GPU for reasonable speed)
+
+Office files such as `.xlsx` are always converted without OCR or VLM; the mode only affects PDFs and images.
 
 ## Troubleshooting
 
@@ -131,7 +147,7 @@ pip list | grep pgx-docling-parser
 ### Test Docling-Serve connection
 
 ```bash
-curl http://localhost:5000/health
+curl http://localhost:5001/health
 ```
 
 ### Common Issues
