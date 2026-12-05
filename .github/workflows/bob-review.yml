@@ -1,7 +1,11 @@
 name: 🤖 Bob Review
 
+# pull_request (not pull_request_target): this job runs an agent with secrets
+# on the PR's code. With pull_request, PRs from forks get no secrets, and the
+# job below skips them.
 on:
-  pull_request_target:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
       - dev
@@ -9,9 +13,10 @@ on:
 jobs:
   review:
     name: Bob reviews this PR
-    # Skip draft PRs and bot-authored PRs to avoid loops
+    # Skip draft PRs, PRs from forks (no secrets) and bot-authored PRs to avoid loops
     if: >
       github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
       !endsWith(github.event.pull_request.user.login, '[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
