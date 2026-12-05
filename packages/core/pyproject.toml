@@ -7,7 +7,7 @@ name = "pgx-docling-parser-core"
 version = "0.0.0"
 description = "Core classes for paperless-docling-parser"
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10,<4.0"
 license = "MIT"
 authors = [
   { name = "T-Eberle" },
@@ -21,6 +21,8 @@ classifiers = [
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Communications :: Email",
   "Topic :: Office/Business",
 ]

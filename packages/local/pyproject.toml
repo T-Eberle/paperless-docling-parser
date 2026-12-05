@@ -7,7 +7,7 @@ name = "pgx-docling-parser-local"
 version = "0.0.0"
 description = "Local converter for pgx-docling-parser (for local development)"
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10,<4.0"
 license = "MIT"
 authors = [
   { name = "T-Eberle" },
